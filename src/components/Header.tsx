@@ -30,7 +30,7 @@ export default function Header({ onSearch }: HeaderProps) {
       >
         <source src={countryVideo} type="video/webm" />
       </video>
-      <div className="absolute inset-0 -z-10 bg-[image:var(--hero-overlay)]" />
+      <div className="absolute inset-0 -z-10 bg-(image:--hero-overlay)" />
 
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-6 lg:px-8">
         <a href="/" className="flex items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight sm:text-xl">
