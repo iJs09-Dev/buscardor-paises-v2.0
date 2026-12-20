@@ -1,4 +1,4 @@
-import { countriesPageSchema } from "../schemas/countrySchema"
+import { countriesPageSchema, countriesSchema } from "../schemas/countrySchema"
 import type { countryType } from "../types"
 
 const LIMIT = 100
@@ -6,20 +6,9 @@ const LIMIT = 100
 const useProxy = import.meta.env.DEV || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
 
 async function getCountriesPage(offset: number) {
-    const endpoint = useProxy ? "/api/countries" : "https://api.restcountries.com/countries/v5"
-    const response = await fetch(
-        `${endpoint}?limit=${LIMIT}&offset=${offset}`,
-        useProxy ? undefined : { headers: { Authorization: `Bearer ${import.meta.env.VITE_KEY_COUNTRY}` } }
-    )
-
+    const response = await fetch(`/api/countries?limit=${LIMIT}&offset=${offset}`)
     if (!response.ok) {
-        if (response.status === 403) {
-            const body = await response.json().catch(() => null)
-            if (body?.errors?.[0]?.code === "general.origin_not_allowed") {
-                throw new Error(`Autoriza el dominio ${location.hostname} en la configuración de tu clave de REST Countries (403).`)
-            }
-        }
-        throw new Error(`No se pudo obtener la información de los países (HTTP ${response.status}).`)
+        throw new Error(`Error al consultar los países (HTTP ${response.status}).`)
     }
 
     const result = countriesPageSchema.safeParse(await response.json().catch(() => null))
@@ -31,6 +20,14 @@ async function getCountriesPage(offset: number) {
 }
 
 export async function getCountries() {
+
+    // Pages sirve el catálogo abierto de REST Countries sin credenciales.
+    if (!useProxy) {
+        const response = await fetch(`${import.meta.env.BASE_URL}countries.json`)
+        if (!response.ok) throw new Error(`Error al cargar el catálogo (HTTP ${response.status}).`)
+        const catalog = await response.json()
+        return countriesSchema.parse(catalog.countries)
+    }
 
     const allCountries: countryType[] = []
 
