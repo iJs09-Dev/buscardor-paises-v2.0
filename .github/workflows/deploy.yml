@@ -43,49 +43,15 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v6
 
-      # Verificar la API Key de REST Countries
-      - name: Verificar conexión con REST Countries
-        env:
-          COUNTRY_API_KEY: ${{ secrets.VITE_KEY_COUNTRY }}
+      - name: Validar catálogo público con Zod
         run: |
-          echo "Verificando configuración de la API..."
-
-          if [ -z "$COUNTRY_API_KEY" ]; then
-            echo "Error: No se encontró la API Key"
-            exit 1
-          fi
-
-          echo "API Key encontrada correctamente"
-
-          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
-            --connect-timeout 10 \
-            --max-time 30 \
-            -H "Authorization: Bearer $COUNTRY_API_KEY" \
-            "https://api.restcountries.com/countries/v5?limit=1&offset=0")
-
-          echo "Respuesta HTTP: $STATUS"
-
-          case "$STATUS" in
-            200)
-              echo "Conexión exitosa con REST Countries"
-              ;;
-            401)
-              echo "Error: API Key inválida o no autorizada"
-              exit 1
-              ;;
-            403)
-              echo "Error: Acceso restringido"
-              exit 1
-              ;;
-            429)
-              echo "Error: Límite de solicitudes alcanzado"
-              exit 1
-              ;;
-            *)
-              echo "Error inesperado al consultar la API"
-              exit 1
-              ;;
-          esac
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+          import { countriesSchema } from './src/schemas/countrySchema.ts'
+          const rows = countriesSchema.parse(JSON.parse(readFileSync('public/countries.json', 'utf8')).countries)
+          if (!rows.length || new Set(rows.map(c => c.codes.alpha_2)).size !== rows.length || !rows.some(c => c.codes.alpha_2 === 'CR')) throw Error('Catálogo inválido')
+          console.log(rows.length, 'países y territorios validados')
+          NODE
 
       # Compilar TypeScript y Vite
       - name: Compilar proyecto
