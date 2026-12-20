@@ -62,32 +62,37 @@ export function PaginationWithSummary({
   }
 
   return (
-    <Pagination className="w-full">
+    <Pagination aria-label="Páginas de países" className="mt-6 w-full border-t border-border pt-5">
 
-      <Pagination.Content>
+      <Pagination.Content className="mx-auto justify-center">
 
         {/* Anterior */}
 
         <Pagination.Item>
           <Pagination.Previous
+            aria-label="Página anterior"
             isDisabled={currentPage === 1}
             onPress={() =>
               setCurrentPage(currentPage - 1)
             }
           >
             <Pagination.PreviousIcon />
-            <span>Anterior</span>
+            <span className="hidden sm:inline">Anterior</span>
           </Pagination.Previous>
         </Pagination.Item>
 
 
         {/* Números de página */}
+        <Pagination.Item className="px-3 text-sm text-foreground sm:hidden">
+          Página {currentPage} de {totalPages}
+        </Pagination.Item>
 
         {getPageNumbers().map((page, index) => {
 
           if (page === "ellipsis") {
             return (
               <Pagination.Item
+                className="hidden sm:inline-flex"
                 key={`ellipsis-${index}`}
               >
                 <Pagination.Ellipsis />
@@ -96,9 +101,10 @@ export function PaginationWithSummary({
           }
 
           return (
-            <Pagination.Item key={page}>
+            <Pagination.Item key={page} className="hidden sm:inline-flex">
 
               <Pagination.Link
+                aria-label={`Página ${page}`}
                 isActive={page === currentPage}
                 onPress={() =>
                   setCurrentPage(page)
@@ -116,12 +122,13 @@ export function PaginationWithSummary({
 
         <Pagination.Item>
           <Pagination.Next
+            aria-label="Página siguiente"
             isDisabled={currentPage === totalPages}
             onPress={() =>
               setCurrentPage(currentPage + 1)
             }
           >
-            <span>Siguiente</span>
+            <span className="hidden sm:inline">Siguiente</span>
             <Pagination.NextIcon />
           </Pagination.Next>
         </Pagination.Item>

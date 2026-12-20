@@ -59,3 +59,10 @@ export const countrySchema = z.object({
 })
 
 export const countriesSchema = z.array(countrySchema)
+
+export const countriesPageSchema = z.object({
+    data: z.object({
+        objects: countriesSchema,
+        meta: z.object({ more: z.boolean() })
+    })
+})

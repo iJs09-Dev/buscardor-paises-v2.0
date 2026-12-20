@@ -27,7 +27,7 @@ export default function RegionFilter({countries, region, setRegion} : RegionFilt
 
   return (
 
-    <div className="flex gap-2 overflow-x-auto rounded-2xl border border-zinc-200 bg-zinc-50 p-1.5 scrollbar-none">
+    <div role="group" aria-label="Filtrar por región" className="grid grid-cols-3 gap-1.5 rounded-2xl border border-border bg-card p-2 shadow-sm min-[800px]:grid-cols-7">
       {regions.map( item => {
         const count = item.value === ""
           ? countries.length
@@ -39,12 +39,11 @@ export default function RegionFilter({countries, region, setRegion} : RegionFilt
           <button 
             key={item.value}
             onClick={() => setRegion(item.value)}
-            className={`
-                border py-1 px-3 rounded-xl transition cursor-pointer
-                ${isActive ? "bg-zinc-900 text-white shadow-sm" : "text-zinc-500 hover:bg-white hover:text-zinc-900"}
-              `}
+            type="button"
+            aria-pressed={isActive}
+            className="flex cursor-pointer items-center justify-center gap-1 rounded-xl py-2 text-sm font-medium text-muted-foreground transition-colors first:col-span-full hover:bg-muted hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground max-[360px]:text-xs sm:gap-2 min-[800px]:first:col-span-1"
           >{item.label}
-            <span className="ml-1.5 text-xs opacity-60">
+            <span className={`rounded-md px-1 py-0.5 text-xs tabular-nums sm:px-1.5 ${isActive ? "bg-primary-foreground/10" : "bg-muted"}`}>
               {count}
             </span>
           </button>

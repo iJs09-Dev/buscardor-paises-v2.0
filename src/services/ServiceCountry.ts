@@ -1,33 +1,33 @@
-import { countriesSchema } from "../schemas/countrySchema"
+import { countriesPageSchema } from "../schemas/countrySchema"
 import type { countryType } from "../types"
 
-const APIKey = import.meta.env.VITE_KEY_COUNTRY
-
 const LIMIT = 100
+// Vite ofrece el proxy en desarrollo y en la vista previa local.
+const useProxy = import.meta.env.DEV || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
 
-async function getCountriesPage( offset: number ){
-    
+async function getCountriesPage(offset: number) {
+    const endpoint = useProxy ? "/api/countries" : "https://api.restcountries.com/countries/v5"
     const response = await fetch(
-        `https://api.restcountries.com/countries/v5?limit=${LIMIT}&offset=${offset}`,
-        {headers: {Authorization: `Bearer ${APIKey}`}}
+        `${endpoint}?limit=${LIMIT}&offset=${offset}`,
+        useProxy ? undefined : { headers: { Authorization: `Bearer ${import.meta.env.VITE_KEY_COUNTRY}` } }
     )
 
-    const { data } = await response.json()
-
-    const result = countriesSchema.safeParse(data.objects)
-
-    if(!response.ok){
-        throw new Error("No se pudo obtener la información de los países")
+    if (!response.ok) {
+        if (response.status === 403) {
+            const body = await response.json().catch(() => null)
+            if (body?.errors?.[0]?.code === "general.origin_not_allowed") {
+                throw new Error(`Autoriza el dominio ${location.hostname} en la configuración de tu clave de REST Countries (403).`)
+            }
+        }
+        throw new Error(`No se pudo obtener la información de los países (HTTP ${response.status}).`)
     }
 
-    if(!result.success){
+    const result = countriesPageSchema.safeParse(await response.json().catch(() => null))
+    if (!result.success) {
         throw new Error("Los datos recibidos no tienen el formato esperado")
     }
 
-    return {
-        countries: result.data,
-        more: data.meta.more
-    }
+    return result.data.data
 }
 
 export async function getCountries() {
@@ -37,10 +37,10 @@ export async function getCountries() {
     let offset = 0
     let more = true
 
-    while(more){
+    while (more) {
         const page = await getCountriesPage(offset)
-        allCountries.push(...page.countries)
-        more = page?.more
+        allCountries.push(...page.objects)
+        more = page.meta.more
         offset += LIMIT
     }
 

@@ -34,6 +34,7 @@
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
+    --color-interactive: var(--interactive);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
@@ -50,6 +51,9 @@
 }
 
 :root {
+    color-scheme: light;
+    --interactive: #374151;
+    --hero-overlay: linear-gradient(180deg, #14192287, #15181d91 58%, #13171b61);
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -60,14 +64,14 @@
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
+    --muted: #f4f5f7;
+    --muted-foreground: #596273;
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
+    --border: #e0e3e8;
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --ring: #95621b;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -85,24 +89,27 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
+    color-scheme: dark;
+    --interactive: #f8c674;
+    --hero-overlay: linear-gradient(180deg, #070e1bba, #0a1524a6 52%, #0b111be0 87%, var(--background));
+    --background: #0b111b;
+    --foreground: #f3f6fb;
+    --card: #141e2c;
+    --card-foreground: var(--foreground);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --primary: #f8c674;
+    --primary-foreground: #241909;
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
+    --muted: #1d293a;
+    --muted-foreground: #adbbce;
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
+    --border: #2b394b;
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --ring: #ffd28a;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -128,4 +135,34 @@
   html {
     @apply font-sans;
     }
+}
+
+@layer base {
+  :is(button, a):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+/* HeroUI usa sus propias variables para los controles de paginación. */
+.pagination .pagination__link {
+  --pagination-link-fg: var(--foreground);
+  --pagination-link-bg-hover: var(--muted);
+  --pagination-link-bg-pressed: var(--muted);
+  cursor: pointer;
+}
+
+.pagination .pagination__link[data-active="true"] {
+  --pagination-link-bg: var(--primary);
+  --pagination-link-fg: var(--primary-foreground);
+  --pagination-link-bg-hover: var(--primary);
+  --pagination-link-bg-pressed: var(--primary);
+}
+
+.pagination .pagination__ellipsis {
+  color: var(--muted-foreground);
 }

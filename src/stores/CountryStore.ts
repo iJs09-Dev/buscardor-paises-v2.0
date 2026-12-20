@@ -7,18 +7,19 @@ export type createCountryType = {
     loading: boolean
     error: string | null
     //Guarda el estado
-    theme: "ligth" | "dark"
+    theme: "light" | "dark"
     fetchCountry: () => Promise<void>
     //Manda a llamar el estado
     toggleTheme: () => void
 }
 
-export const createCountry : StateCreator<createCountryType> = (set) => ({
+export const createCountry : StateCreator<createCountryType> = (set, get) => ({
     countries: [],
     loading: false,
     error: null,
-    theme: "ligth",
+    theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
     fetchCountry: async () => {
+        if (get().loading) return
 
         set({ 
             loading: true,
@@ -43,9 +44,14 @@ export const createCountry : StateCreator<createCountryType> = (set) => ({
         }
     },
     toggleTheme: () => {
-        set( state => ({
-            theme: state.theme === "ligth" ? "dark" : "ligth"
-        }) )
+        const theme = get().theme === "light" ? "dark" : "light"
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        set({ theme })
+        try {
+            localStorage.setItem("countries-theme", theme)
+        } catch {
+            // El cambio sigue activo durante esta visita.
+        }
     }
 })
 

@@ -1,7 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Aplica el tema antes de que se pinte la página.
+      let dark = window.matchMedia("(prefers-color-scheme: dark)").matches
+      try {
+        const theme = localStorage.getItem("countries-theme")
+        if (theme) dark = theme === "dark"
+      } catch { /* El navegador puede bloquear el almacenamiento local. */ }
+      document.documentElement.classList.toggle("dark", dark)
+    </script>
     <link rel="icon" type="image/svg+xml" href="/world.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Buscador de países - React - TypeScript - Tailwindcss - Zustand - Zod</title>
