@@ -21,29 +21,80 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Descargar el proyecto
       - name: Descargar repositorio
         uses: actions/checkout@v7
 
+      # Configurar Node.js
       - name: Configurar Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
 
+      # Instalar pnpm
       - name: Instalar pnpm
         run: npm install -g pnpm@11.10.0
 
+      # Instalar dependencias
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      # Configurar GitHub Pages
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v6
 
+      # Verificar la API Key de REST Countries
+      - name: Verificar conexión con REST Countries
+        env:
+          COUNTRY_API_KEY: ${{ secrets.VITE_KEY_COUNTRY }}
+        run: |
+          echo "Verificando configuración de la API..."
+
+          if [ -z "$COUNTRY_API_KEY" ]; then
+            echo "Error: No se encontró la API Key"
+            exit 1
+          fi
+
+          echo "API Key encontrada correctamente"
+
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            --connect-timeout 10 \
+            --max-time 30 \
+            -H "Authorization: Bearer $COUNTRY_API_KEY" \
+            "https://api.restcountries.com/countries/v5?limit=1&offset=0")
+
+          echo "Respuesta HTTP: $STATUS"
+
+          case "$STATUS" in
+            200)
+              echo "Conexión exitosa con REST Countries"
+              ;;
+            401)
+              echo "Error: API Key inválida o no autorizada"
+              exit 1
+              ;;
+            403)
+              echo "Error: Acceso restringido"
+              exit 1
+              ;;
+            429)
+              echo "Error: Límite de solicitudes alcanzado"
+              exit 1
+              ;;
+            *)
+              echo "Error inesperado al consultar la API"
+              exit 1
+              ;;
+          esac
+
+      # Compilar TypeScript y Vite
       - name: Compilar proyecto
         run: |
           pnpm exec tsc -b
           pnpm exec vite build --base="/${GITHUB_REPOSITORY#*/}/"
 
-      - name: Subir archivos de produccion
+      # Subir archivos de producción
+      - name: Subir archivos de producción
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
@@ -57,6 +108,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      # Publicar el proyecto
       - name: Publicar sitio web
         id: deployment
         uses: actions/deploy-pages@v5
