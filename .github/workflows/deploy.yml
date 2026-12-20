@@ -39,7 +39,10 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Compilar proyecto
+        env:
+          VITE_COUNTRIES_URL: ${{ vars.VITE_COUNTRIES_URL }}
         run: |
+          test -n "$VITE_COUNTRIES_URL" || { echo 'Falta la variable VITE_COUNTRIES_URL'; exit 1; }
           pnpm exec tsc -b
           pnpm exec vite build --base="/${GITHUB_REPOSITORY#*/}/"
 
